@@ -1,20 +1,79 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# 대사증후군 AI 조기 스크리닝 시스템 (Metabolic Syndrome AI Screening System)
 
-# Run and deploy your AI Studio app
+국민건강영양조사(NHANES) 데이터를 기반으로 한 저비용 로지스틱 회귀(Logistic Regression) 모델과 여러 임상 전문가 피드백을 통계화하여 상호 교정하는 교육 및 연구용 조기 스크리닝 시연 프로토타입 웹 애플리케이션입니다.
 
-This contains everything you need to run your app locally.
+이 레포지토리는 본 서버, 하이브리드 인프라, 또는 별도의 인공지능 API 연결 없이 브라우저 내 자바스크립트/타입스크립트 엔진과 로컬 저장소(localStorage)만으로 가동되는 **순수 정적(Static) 클라이언트 원페이지 React 웹 앱**입니다.
 
-View your app in AI Studio: https://ai.studio/apps/d7609748-0cb5-42ec-859a-28ab77aa21eb
+---
 
-## Run Locally
+## 🌟 주요 기능 구조 (Four-Tab System)
 
-**Prerequisites:**  Node.js
+본 애플리케이션은 임상 검토 절차를 현실감 있게 체험할 수 있도록 총 4가지 분리된 탭 환경으로 구성되어 있습니다.
 
+1. **위험도 계산 (Tab 1)**
+   - 연령, 성별, 신장, 체중, 허리둘레, 혈압 (수축기/이완기), 흡연 상태, 신체 활동량(중강도/고강도), 일간 앉아있는 시간, 교육 수준, 가구 소득 비율(PIR) 총 12가지 기초 요소를 입력받습니다.
+   - 입력값에 기반하여 비침습(Bloodless) 로지스틱 회귀 기본 예측 확률을 우선 연산합니다.
+   - 하단 탭 설문 통계 배율에 의해 산출된 피드백 보정값을 정산하여 최종 스크리닝 위험도와 위험군 단계(낮음/보통/고위험)를 직관적 게이지 및 플래그로 출력합니다.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+2. **식습관 피드백 (Tab 2)**
+   - 하루 칼로리, 나트륨, 식이섬유, 당류, 포화지방 섭취량을 입력받습니다.
+   - *식습관 위험 변수는 로지스틱 모형 계산에 직접 혼입되지 않으며, 오직 가이드라인 기반 맞춤형 영양소 피드백에만 활용됩니다.*
+
+3. **임상 피드백 설문 (Tab 3)**
+   - 현직 의학 전문가, 임상 의학 리뷰어가 위험도 예측 적절성, 누락 변수, 스크리닝 민감도 요구사항을 피드백하는 전문 서베이 기능입니다.
+   - 응답들은 동적으로 local저장소에 누적되어 여러 개의 표본 시나리오를 자유롭게 온보딩할 수 있습니다.
+
+4. **피드백 통계 및 보정 (Tab 4)**
+   - Tab 3에서 쌓인 전체 리뷰어 데이터를 통계화하는 대시보드입니다.
+   - **피드백 통계 기반 보정 알고리즘**: "너무 낮게 평가됨" 비율 및 허리둘레/혈압/BMI 저평가 과반수 지표를 조건문 형태로 반영해 기본 예측값을 상호 보정합니다. (보정 가중폭은 최대 -15%p ~ +15%p 제한)
+   - 보정 사용 여부를 원클릭 스위치(Toggle)로 즉시 활성화/제외할 수 있습니다.
+
+---
+
+## 🛠️ 정적 웹 앱 배포 가이드 (Vercel, Netlify, GitHub Pages)
+
+본 프로젝트는 외부 API key, SDK 연동, 환경 변수가 전혀 존재하지 않아 별도의 서버리스 환경 설정이 필요치 않으며, 빌드 완료 후 단순 HTML, CSS, JS 에셋 파일 형태(dist 폴더)로 배포 가능합니다.
+
+### 1. Vercel 배포 세팅
+1. Vercel 계정 로그인 후 **Add New Project** 선택
+2. 본 GitHub 저장소 임포트 (Import)
+3. 빌드 구성 및 설정 (Build & Development Settings):
+   - **Framework Preset**: `Vite` (또는 *Other*)
+   - **Build Command**: `npm run build`
+   - **Output Directory**: `dist`
+   - **Environment Variables**: *아무것도 입력할 필요 없음 (비워둠)*
+4. **Deploy** 버튼 클릭시 약 30초 내 배포가 완료됩니다.
+
+### 2. Netlify 배포 세팅
+1. Netlify 콘솔에서 **Add new site** -> **Import an existing project** 선택
+2. 빌드 설정:
+   - **Build command**: `npm run build`
+   - **Publish directory**: `dist`
+3. **Deploy site** 클릭하여 배포 완료
+
+### 3. GitHub Pages 배포 세팅
+- 빌드 명령어 실행 후 생성된 `dist` 디렉토리를 별도 배포 브랜치(`gh-pages`)에 푸시하여 정적 호스팅을 실행합니다.
+
+---
+
+## 🚀 로컬 개발 및 빌드 프로세스
+
+로컬 개발 머신에서 빌드 및 구동하는 방법은 다음과 같습니다:
+
+```bash
+# 종속성 라이브러리 설치
+npm install
+
+# 로컬 개발 서버 실행 (기본 포트: 3000)
+npm run dev
+
+# 프로덕션 정적 배포본 빌드 소스 생성
+npm run build
+```
+
+빌드가 성공적으로 완료되면 최상위 루트 디렉토리에 `dist/` 폴더가 생성되며, 해당 폴더 안의 내용물을 정적 웹 서버에 업로드하기만 하면 즉시 모든 기기(iPad, 모바일 사파리 등)에서 인터넷 연결 없이 작동합니다.
+
+---
+
+## ⚖️ 교육용 프로토타입 공식 고지
+본 시스템에서 산출하는 확률 및 보정값은 의학적 임상 진단명이 아니며, 보건 관리 및 대사 건강 자가 이해를 촉진하기 위한 보건 교육 목적의 스뮬레이션 및 조기 모니터링 시뮬레이터입니다. 의심 증세가 목격될 시 지체 없이 의료기관에 방문하시어 혈액 화학적 정밀 검사 조정을 받으시길 권고합니다.
