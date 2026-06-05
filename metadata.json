@@ -1,0 +1,6 @@
+{
+  "name": "대사증후군 AI 조기 스크리닝 시스템",
+  "description": "국민건강영양조사(NHANES) 데이터를 기반으로 인공지능 로지스틱 회귀 모델을 적용한 대사증후군 교육용 조기 스크리닝 프로토타입 앱입니다.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
